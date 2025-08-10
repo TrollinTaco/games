@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Crossword Puzzle</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Crossword Puzzle</h1>
+    <div class="crossword-flex">
+        <div class="hints-across">
+            <h2>Across</h2>
+            <ul>
+                {% for num, word, direction in numbered_words %}
+                    {% if direction == 'across' %}
+                    <li onclick="submitAnswer('{{ word }}')" style="cursor:pointer;">
+                        <b>{{ num }}</b>: {{ hints[word] }}
+                    </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="grid-container">
+            <table id="crossword-grid">
+                {% for row in grid %}
+                <tr>
+                    {% set r = loop.index0 %}
+                    {% for cell in row %}
+                    {% set c = loop.index0 %}
+                    <td class="{{ 'black' if cell == '#' else '' }}" style="position:relative;">
+                        {% if cell == '#' %}
+                            &nbsp;
+                        {% else %}
+                            {% if number_map.get((r, c)) %}
+                                <div class="grid-number">{{ number_map[(r, c)] }}</div>
+                            {% endif %}
+                            <input type="text" maxlength="1" id="cell-{{r}}-{{c}}" readonly>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <div class="hints-down">
+            <h2>Down</h2>
+            <ul>
+                {% for num, word, direction in numbered_words %}
+                    {% if direction == 'down' %}
+                    <li onclick="submitAnswer('{{ word }}')" style="cursor:pointer;">
+                        <b>{{ num }}</b>: {{ hints[word] }}
+                    </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <script>
+        // This object will be filled by the backend in a real app
+        const placedWords = {{ placed_words|tojson }};
+
+        function submitAnswer(word) {
+            let answer = prompt("Type your answer here");
+            if (answer) {
+                fetch("/check_answer", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ word: word, answer: answer })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.correct) {
+                        alert("Correct!");
+                        fillWord(word);
+                    } else {
+                        alert("Incorrect, try again.");
+                    }
+                });
+            }
+        }
+
+        function fillWord(word) {
+            // Find the placed word info
+            const info = placedWords.find(w => w[0] === word);
+            if (!info) return;
+            const [w, row, col, direction] = info;
+            let dr = direction === "across" ? 0 : 1;
+            let dc = direction === "across" ? 1 : 0;
+            for (let i = 0; i < word.length; i++) {
+                let r = row + dr * i;
+                let c = col + dc * i;
+                let cell = document.getElementById(`cell-${r}-${c}`);
+                if (cell) {
+                    cell.value = word[i].toUpperCase();
+                    cell.classList.add("filled");
+                }
+            }
+        }
+    </script>
+</body>
+</html>

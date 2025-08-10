@@ -1,0 +1,59 @@
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start; /* or center for vertical centering */
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+table { border-collapse: collapse; }
+td { width: 39px; height: 39px; text-align: center; border: 1px solid #333; font-size: 23px; }
+td.black {
+    background: #222 !important;
+    min-width: 39px;
+    min-height: 39px;
+}
+.black { background: #222 !important; }
+.filled { background: #cfc; }
+input[type="text"] {
+    border: none;
+    outline: none;
+    width: 37px;
+    height: 37px;
+    font-size: 23px;
+    text-align: center;
+    background: transparent;
+}
+.grid-number {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #222;
+    padding-left: 3px;
+    padding-top: 3px;
+    
+}
+.crossword-flex {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    gap: 40px;
+}
+.hints-across, .hints-down {
+    min-width: 200px;
+}
+.grid-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.hints-across li:hover,
+.hints-down li:hover {
+    background: #f0f0f0;
+}
